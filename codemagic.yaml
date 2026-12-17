@@ -31,6 +31,11 @@ workflows:
           mkdir "$T/jdk" && tar -xzf "$T/jdk.tar.gz" -C "$T/jdk"
           export JAVA_HOME=$(ls -d "$T"/jdk/*/Contents/Home)
           export PATH="$JAVA_HOME/bin:$PATH"
+          "$JAVA_HOME/bin/java" -version
+          # Force Gradle onto JDK 25: a clean Gradle home ignores any org.gradle.java.home preset on the CI image
+          export GRADLE_USER_HOME="$T/gradle-home"
+          mkdir -p "$GRADLE_USER_HOME"
+          echo "org.gradle.java.home=$JAVA_HOME" > "$GRADLE_USER_HOME/gradle.properties"
           chmod +x gradlew
           sh tools/release
           V=$(sed -n "s/^version = '\(.*\)'$/\1/p" metal/build.gradle)
