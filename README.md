@@ -1,4 +1,4 @@
-# Cadence for iOS (unofficial)
+# Cadence for iPhone and iPad (unofficial)
 
 A fork of [Cadence](https://github.com/BattledGamerCF/Cadence) with build tooling that produces a jar intended to run on **iPhone/iPad** launchers for Minecraft Java Edition.
 
