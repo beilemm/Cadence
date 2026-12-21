@@ -1,6 +1,11 @@
 name: Cadence iOS jar
 'on':
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      use_existing_jar:
+        description: 'Patch the jar already in jar/ instead of building Cadence from source'
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -9,12 +14,16 @@ jobs:
     timeout-minutes: 45
     steps:
     - uses: actions/checkout@v4
-    - name: Build Cadence from source (only if jar/ has no jar)
+    - name: Build Cadence from source (or use the jar in jar/ when requested)
       shell: bash
+      env:
+        USE_EXISTING_JAR: ${{ inputs.use_existing_jar }}
       run: |
         set -e
         mkdir -p jar
-        if ls jar/*.jar >/dev/null 2>&1; then echo "Using existing jar"; exit 0; fi
+        if [ "$USE_EXISTING_JAR" = "true" ] && ls jar/*.jar >/dev/null 2>&1; then echo "Using existing jar"; exit 0; fi
+        # Building from source: drop any old jar so the new build is the only one patched.
+        rm -f jar/*.jar
         T=$(mktemp -d)
         curl -fsSL -o "$T/jdk.tar.gz" https://api.adoptium.net/v3/binary/latest/25/ga/mac/aarch64/jdk/hotspot/normal/eclipse
         mkdir "$T/jdk" && tar -xzf "$T/jdk.tar.gz" -C "$T/jdk"
